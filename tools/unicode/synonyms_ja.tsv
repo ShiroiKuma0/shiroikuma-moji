@@ -1,0 +1,13 @@
+# Japanese words people type that the Japanese names do not hold. <words, comma-separated> TAB <hex code points>
+ばつ, バツ, ぺけ	00D7 2715 2716 274C
+まる, マル	25CB 25EF 3007 25CF 2B55
+にじゅうまる, 二重丸	25CE
+こめ, こめじるし	203B
+なみ, 波, 波線, にょろ	301C FF5E 007E
+てんてん, 点々	2026 2025
+おなじ, 同じ, 繰り返し	3005 309D 309E 30FD 30FE 3003
+しめ, 〆, 締め	3006
+チェック, レ点	2713 2714 2611
+ほし, 星	2605 2606
+はーと, ハート	2665 2661 2764
+やじるし	2190 2191 2192 2193

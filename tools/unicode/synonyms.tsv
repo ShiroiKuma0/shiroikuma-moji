@@ -1,0 +1,53 @@
+# Words people type that neither the Unicode names nor CLDR know. <words, comma-separated> TAB <hex code points>
+tick, checkmark	2713 2714 2705 2611
+cross, xmark, ballot	2717 2718 274C 2715 2716
+nbsp, nobreak	00A0 202F
+zwsp	200B
+zwj	200D
+zwnj	200C
+bom	FEFF
+shy	00AD
+lrm	200E
+rlm	200F
+hash, pound, sharp, octothorpe	0023
+at	0040
+backtick	0060
+pipe, bar	007C
+underscore	005F
+caret, hat	005E
+backslash	005C
+slash	002F
+dash	2010 2011 2012 2013 2014 2015
+minus	2212 002D
+times, multiply	00D7
+divide	00F7
+dot, period	002E 00B7 2022
+quote, quotes	0022 0027 2018 2019 201C 201D 201E 00AB 00BB 300C 300D 300E 300F
+bracket, brackets	0028 0029 005B 005D 007B 007D 3008 3009 300A 300B 3010 3011
+ellipsis, dots	2026 22EF 22EE
+heart	2665 2661 2764
+star	2605 2606 22C6 2B50
+tm	2122
+copyright	00A9
+registered	00AE
+micro, mu	00B5 03BC
+ohm	2126 03A9
+angstrom	212B 00C5
+umlaut, diaeresis	00A8 0308
+euro	20AC
+yen	00A5 FFE5
+kome	203B
+maru	25CB 25EF 3007 25CF
+batsu	00D7 2715 2716
+sankaku	25B3 25B2 25BD 25BC
+shikaku	25A1 25A0
+yajirushi	2190 2191 2192 2193
+nakaguro	30FB
+choon, chouon	30FC
+dakuten	309B 3099
+handakuten	309C 309A
+tab	0009
+newline, lf	000A
+cr	000D
+esc	001B
+space	0020 3000 2002 2003 2009

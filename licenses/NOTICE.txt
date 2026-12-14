@@ -1,0 +1,19 @@
+白い熊 文字 (shiroikuma-moji) — GPL-3.0-or-later, see ../LICENSE.
+
+The app carries data and fonts of others:
+
+- Unicode Character Database 18.0.0, Unihan, the emoji data files and the security data files
+  (confusables), and CLDR 49 annotations — © Unicode, Inc., under the Unicode License v3
+  (Unicode-3.0.txt). Packed into app/src/main/assets/unicode/ by tools/unicode/build.py.
+- GNU Unifont 18.0.02 (unifont.otf, unifont_upper.otf) — © Roman Czyborra, Paul Hardy and the
+  contributors, under the SIL Open Font License 1.1 (Unifont-OFL-1.1.txt), unchanged.
+- Names of HTML character references from the WHATWG HTML standard (entities.json), © WHATWG,
+  CC BY 4.0.
+- LaTeX names of symbols from the Julia language (latex_symbols.jl), © the Julia contributors,
+  MIT licence.
+- Japanese names of characters and look-alike sets are produced by tools/unicode/names_ja.py,
+  taken from 白い熊 kxkb (our own).
+- The flags of the language picker are Google's Noto Color Emoji, under the SIL Open Font
+  License 1.1.
+
+Ideas, but no code, come from vadiole/unicode (MIT) and UnicodePad (Apache-2.0).
