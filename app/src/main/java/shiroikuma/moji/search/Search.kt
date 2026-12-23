@@ -152,6 +152,14 @@ class Search(private val ucd: Ucd, private val index: WordIndex, private val han
 
     // ------------------------------------------------------------------ filters
 
+    /** Whether [term] is read as a filter ("script:latn") and not as a word of the question. */
+    fun narrows(term: String): Boolean {
+        val colon = term.indexOf(':')
+        if (colon <= 0 || colon == term.length - 1) return false
+        val key = term.substring(0, colon).lowercase(Locale.ROOT)
+        return key == "han" || filter(key, term.substring(colon + 1)) != null
+    }
+
     private fun filter(key: String, value: String): ((Int) -> Boolean)? {
         val folded = Fold.fold(value).filter { it.isLetterOrDigit() }
         when (key) {

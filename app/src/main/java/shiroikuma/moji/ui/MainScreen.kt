@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -66,7 +68,11 @@ import shiroikuma.moji.R
 import shiroikuma.moji.Store
 import shiroikuma.moji.data.Ucd
 import shiroikuma.moji.diag.Diag
-import shiroikuma.moji.search.Hits
+import shiroikuma.moji.sk.FilterDragLayer
+import shiroikuma.moji.sk.FilterFoldUnder
+import shiroikuma.moji.sk.FilterRow
+import shiroikuma.moji.sk.FilterShareBar
+import shiroikuma.moji.sk.rememberFilterHead
 import shiroikuma.moji.sk.SkDialog
 import shiroikuma.moji.sk.SkFont
 import shiroikuma.moji.sk.SkFonts
@@ -85,7 +91,9 @@ import shiroikuma.moji.sk.m3.FilterChip
 fun MainScreen(ucd: Ucd, nav: Nav, screen: Screen.Main) {
     val context = LocalContext.current
     val language = language()
-    var hits by remember { mutableStateOf<Hits?>(null) }
+    var hits by remember { mutableStateOf<Narrowed?>(null) }
+    var whole by remember { mutableStateOf<Narrowed?>(null) }
+    val head = rememberFilterHead("main", MAIN_PINS)
     var busy by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var help by remember { mutableStateOf(false) }
@@ -93,14 +101,21 @@ fun MainScreen(ucd: Ucd, nav: Nav, screen: Screen.Main) {
     val found = remember(hits) { LazyListState() }
 
     LaunchedEffect(Unit) { if (screen.jump == null && screen.grid.firstVisibleItemIndex == 0) screen.jump = GridJump(section = topBlock) }
-    LaunchedEffect(screen.query, Store.regex, SkUi.fontRevision) {
+    // Asked for: words, a filter, or a kind. Otherwise the grid shows every character in its blocks.
+    val active = screen.query.isNotBlank() || screen.filters.isNotEmpty() || screen.kind != null
+    LaunchedEffect(Unit) { whole = withContext(Dispatchers.Default) { narrow(context, ucd, null, null, emptyList(), null, SORT_NEAREST) { isActive } } }
+    LaunchedEffect(screen.query, Store.regex, SkUi.fontRevision, screen.filters, screen.kind, screen.sort) {
         val query = screen.query
-        if (query.isBlank()) { hits = null; busy = false; return@LaunchedEffect }
+        if (!active) { hits = null; busy = false; return@LaunchedEffect }
         delay(140)
         busy = true
         val begun = System.nanoTime()
-        val result = withContext(Dispatchers.Default) { Moji.search.search(query, Store.regex) { isActive } }
-        Diag.trace(context, "search “$query”" + (if (Store.regex) " (regex)" else "") + ": ${result.ordinals.size} in ${(System.nanoTime() - begun) / 1_000_000} ms")
+        val filters = screen.filters; val kind = screen.kind; val sort = screen.sort
+        val result = withContext(Dispatchers.Default) {
+            val found = if (query.isBlank()) null else Moji.search.search(query, Store.regex) { isActive }
+            narrow(context, ucd, found?.ordinals, found?.error, filters, kind, sort) { isActive }
+        }
+        Diag.trace(context, "search “$query”" + (if (Store.regex) " (regex)" else "") + " ${filters.joinToString(" ")} ${kind.orEmpty()}: ${result.ordinals.size} in ${(System.nanoTime() - begun) / 1_000_000} ms")
         hits = result
         busy = false
     }
@@ -119,9 +134,25 @@ fun MainScreen(ucd: Ucd, nav: Nav, screen: Screen.Main) {
     }
     val results = remember(hits) { hits?.let { listOf(GridSection(null, null, it.ordinals)) } }
 
+    // The filter look: the kinds on the share bar, the lines of the fold-under, and what is on as tokens.
+    val counted = if (active) hits else whole
+    val typed = typedFilters(screen.query, Store.regex)
+    val groups = mainFilterGroups(context, ucd, language, whole, counted, screen.filters, screen.kind, screen.sort,
+        onKind = { screen.kind = it }, onFilter = { screen.filters = toggled(screen.filters, it) }, onSort = { screen.sort = it })
+    val tokens = mainTokens(context, groups, screen.sort, typed) { term -> screen.query = screen.query.trim().split(Regex("\\s+")).filter { it != term }.joinToString(" ") }
+    val clearFilters = {
+        screen.filters = emptyList(); screen.kind = null; screen.sort = SORT_NEAREST
+        if (typed.isNotEmpty()) screen.query = screen.query.trim().split(Regex("\\s+")).filter { it !in typed }.joinToString(" ")
+    }
+
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(SkUi.color(SkRole.BAR_TOP_GROUND)).padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            SearchField(screen.query, { screen.query = it }, stringResource(R.string.search_hint), Modifier.weight(1f), warns = hits?.error != null && hits?.error != "han", onFocus = { searching = it }) { Store.searched(screen.query) }
+            SearchField(
+                screen.query, { screen.query = it }, stringResource(R.string.search_hint), Modifier.weight(1f), warns = hits?.error != null && hits?.error != "han", onFocus = { searching = it },
+                found = if (!active) null else if (hits == null || busy) "…" else grouped(hits!!.ordinals.size), total = grouped(ucd.size),
+                clears = active || screen.sort != SORT_NEAREST, onClear = { screen.query = ""; clearFilters() },
+            ) { Store.searched(screen.query) }
             Spacer(Modifier.width(6.dp))
             TipChip(Store.regex, { Store.storeRegex(!Store.regex) }, stringResource(R.string.search_regex), stringResource(R.string.tip_regex)) { Text(".*", fontFamily = FontFamily.Monospace) }
             Box {
@@ -147,7 +178,7 @@ fun MainScreen(ucd: Ucd, nav: Nav, screen: Screen.Main) {
                 }
             }
         }
-        // Under the search: where the grid is, or what was found.
+        FilterShareBar(kindStates(context, counted), screen.kind, { screen.kind = it }, Modifier.padding(horizontal = 12.dp))
         // What was searched for before, at hand as soon as the field is entered: a tap searches for it again.
         if (searching && screen.query.isEmpty() && Store.searches.isNotEmpty()) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -161,22 +192,7 @@ fun MainScreen(ucd: Ucd, nav: Nav, screen: Screen.Main) {
             }
         }
         val now = hits
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (now == null && screen.query.isBlank()) {
-                val block = ucd.blocks[topBlock.coerceIn(0, ucd.blocks.size - 1)]
-                SkPill(block.shown(language), opens = true, icon = Icons.Rounded.Category, textSize = noteSize(), onLongClick = null) { nav.open(Screen.Index()) }
-                Spacer(Modifier.width(8.dp))
-                Text(block.range(), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = noteSize(), fontFamily = FontFamily.Monospace, maxLines = 1, modifier = Modifier.weight(1f))
-            } else {
-                val words = when {
-                    now == null -> stringResource(R.string.search_busy)
-                    now.error != null && now.error != "han" -> stringResource(R.string.search_regex_error, now.error)
-                    now.ordinals.isEmpty() -> stringResource(R.string.search_none)
-                    else -> stringResource(R.string.search_count, now.ordinals.size)
-                }
-                Text(words + if (busy && now != null) "  …" else "", color = SkUi.color(if (now?.error != null && now.error != "han") SkRole.TEXT_UNSET else SkRole.TEXT_NOTE), fontSize = noteSize(), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(vertical = 6.dp))
-            }
+        FilterRow(head, tokens, groups, now?.ordinals?.size ?: 0, ucd.size, clearFilters, Modifier.padding(horizontal = 6.dp), count = false, actions = {
             Box {
                 var history by remember { mutableStateOf(false) }
                 IconAction(Icons.Rounded.History, stringResource(R.string.history), SkRole.ICON_CALL, explain = stringResource(R.string.tip_history)) { history = true }
@@ -192,9 +208,25 @@ fun MainScreen(ucd: Ucd, nav: Nav, screen: Screen.Main) {
                 }
             }
             CollectAction()
+        })
+        // Open until it is folded; with every chip in view it scrolls within itself, so that the grid keeps its place.
+        if (head.open) Box(Modifier.padding(horizontal = 8.dp, vertical = 2.dp).heightIn(max = 340.dp).verticalScroll(rememberScrollState())) { FilterFoldUnder(head, groups, clearFilters) }
+        if (!active) {
+            // Where the grid is: the block at its top, which opens the index.
+            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                val block = ucd.blocks[topBlock.coerceIn(0, ucd.blocks.size - 1)]
+                SkPill(block.shown(language), opens = true, icon = Icons.Rounded.Category, textSize = noteSize(), onLongClick = null) { nav.open(Screen.Index()) }
+                Spacer(Modifier.width(8.dp))
+                Text(block.range(), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = noteSize(), fontFamily = FontFamily.Monospace, maxLines = 1, modifier = Modifier.weight(1f))
+            }
+        } else if (now?.error != null && now.error != "han") {
+            Text(stringResource(R.string.search_regex_error, now.error), color = SkUi.color(SkRole.TEXT_UNSET), fontSize = noteSize(), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp))
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            CharacterGrid(
+            if (active && now == null) Notice(stringResource(R.string.search_busy))
+            else if (active && now != null && now.ordinals.isEmpty() && (now.error == null || now.error == "han")) Notice(stringResource(R.string.search_none))
+            else CharacterGrid(
                 ucd, nav, results ?: blocks, if (results != null) found else screen.grid,
                 jump = if (results == null) screen.jump else null, names = results != null && Store.listResults,
                 onTop = { section, ordinal -> if (results == null && section != topBlock) { topBlock = section; Store.storeLast(GridSection.codePoint(ucd, ordinal)) } },
@@ -202,6 +234,8 @@ fun MainScreen(ucd: Ucd, nav: Nav, screen: Screen.Main) {
             )
         }
         Strip()
+    }
+    FilterDragLayer(head)
     }
 
     if (help) SkDialog({ help = false }, title = stringResource(R.string.menu_help), icon = Icons.AutoMirrored.Rounded.HelpOutline, wide = true,

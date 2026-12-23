@@ -134,7 +134,11 @@ internal fun TipChip(selected: Boolean, onClick: () -> Unit, title: String, expl
 
 /** A field to search in: the magnifier, the words, and a ✕ that empties it once it holds any. */
 @Composable
-internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, warns: Boolean = false, onFocus: (Boolean) -> Unit = {}, onDone: () -> Unit = {}) {
+internal fun SearchField(
+    value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, warns: Boolean = false, onFocus: (Boolean) -> Unit = {},
+    /** How many were found, and of how many — the count the filter look puts into the field; null leaves it out. */
+    found: String? = null, total: String? = null, clears: Boolean = value.isNotEmpty(), onClear: () -> Unit = { onChange("") }, onDone: () -> Unit = {},
+) {
     val shape = RoundedCornerShape(50)
     val focus = LocalFocusManager.current
     Row(
@@ -152,8 +156,10 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); onDone() }),
             )
         }
-        if (value.isNotEmpty()) Icon(Icons.Rounded.Close, stringResource(R.string.search_clear), tint = SkUi.color(SkRole.ICON_BUTTON),
-            modifier = Modifier.clip(CircleShape).clickable { onChange("") }.padding(8.dp).size(20.dp))
+        if (found != null) Text(found, color = SkUi.color(SkRole.FILTER_COUNT), fontSize = labelSize(), fontWeight = FontWeight.Bold, maxLines = 1)
+        if (total != null) Text((if (found != null) " / " else "") + total, color = SkUi.color(SkRole.FILTER_COUNT).copy(alpha = 0.6f), fontSize = noteSize(), maxLines = 1)
+        if (clears) Icon(Icons.Rounded.Close, stringResource(R.string.search_clear), tint = SkUi.color(SkRole.ICON_BUTTON),
+            modifier = Modifier.clip(CircleShape).clickable(onClick = onClear).padding(8.dp).size(20.dp))
         else Spacer(Modifier.width(8.dp))
     }
 }

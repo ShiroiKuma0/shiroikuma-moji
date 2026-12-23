@@ -53,8 +53,9 @@ fun SequencesScreen(ucd: Ucd, nav: Nav, screen: Screen.Sequences) {
     val ink = SkUi.color(SkRole.GLYPH).toArgb()
     val fill = SkUi.size(SkSize.GLYPH_FILL) / 100f
     Column(Modifier.fillMaxSize()) {
-        TopBar(stringResource(R.string.sequences_title), { nav.back() }, note = shown?.let { stringResource(R.string.search_count, it.size) })
-        SearchField(screen.filter, { screen.filter = it }, stringResource(R.string.sequences_filter), Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp))
+        TopBar(stringResource(R.string.sequences_title), { nav.back() })
+        SearchField(screen.filter, { screen.filter = it }, stringResource(R.string.sequences_filter), Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+            found = if (needle.isEmpty()) null else shown?.let { grouped(it.size) } ?: "…", total = all?.let { grouped(it.size) })
         Text(stringResource(R.string.sequences_note), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = noteSize(), modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp))
         when {
             shown == null -> Notice(stringResource(R.string.loading))

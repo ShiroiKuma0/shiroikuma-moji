@@ -308,6 +308,87 @@ eaw_h ¦ half-width ¦ 半角 ¦ poloviční šířka
 eaw_w ¦ wide ¦ 広い ¦ široký
 eaw_f ¦ full-width ¦ 全角 ¦ plná šířka
 eaw_a ¦ ambiguous ¦ 曖昧 ¦ nejednoznačný
+sk_automation_title ¦ Automation ¦ 自動化 ¦ Automatizace
+sk_automation_enabled ¦ Automation export ¦ 自動化による保存 ¦ Zálohování automatizací
+sk_automation_enabled_note ¦ Sister apps may trigger this app’s export and back its data up: 白い熊 自由作業盤 in its backup batch, 白い熊 応用管理 for a backup with data and its restore. ¦ 姉妹アプリがこのアプリの保存を実行し、データを保存できます。白い熊 自由作業盤は一括保存で、白い熊 応用管理はデータ付きの保存と復元で使います。 ¦ Sesterské aplikace smějí spustit zálohu této aplikace a zálohovat její data: 白い熊 自由作業盤 při hromadné záloze, 白い熊 応用管理 při záloze s daty a při jejich obnovení.
+sk_automation_use_token ¦ Use authorization token? ¦ 認証トークンを使いますか？ ¦ Používat autorizační token?
+sk_automation_use_token_off_note ¦ Off: any sister app may drive the automation. The data door checks the caller’s identity and signature either way. ¦ オフ：どの姉妹アプリも自動化を実行できます。データの受け渡しでは、いずれの場合も呼び出し元の身元と署名を確認します。 ¦ Vypnuto: automatizaci smí řídit kterákoli sesterská aplikace. Při předávání dat se totožnost a podpis volajícího ověřují v každém případě.
+sk_automation_use_token_on_note ¦ On: a caller must also present the token below. The data door checks the caller’s identity and signature either way. ¦ オン：呼び出し元は下のトークンも提示する必要があります。データの受け渡しでは、いずれの場合も呼び出し元の身元と署名を確認します。 ¦ Zapnuto: volající musí předložit také níže uvedený token. Při předávání dat se totožnost a podpis volajícího ověřují v každém případě.
+sk_automation_token_note ¦ Tap to copy the whole token. ¦ タップするとトークン全体をコピーします。 ¦ Klepnutím zkopírujete celý token.
+sk_automation_token_copied ¦ Token copied. ¦ トークンをコピーしました。 ¦ Token byl zkopírován.
+sk_automation_token_regenerate ¦ Regenerate the token ¦ トークンを作り直す ¦ Vytvořit nový token
+sk_automation_token_regenerate_note ¦ Copies pasted into other apps stop working and must be replaced. ¦ ほかのアプリに貼り付けたトークンは使えなくなるため、差し替えが必要です。 ¦ Kopie vložené do jiných aplikací přestanou platit a je třeba je nahradit.
+sk_automation_token_regenerated ¦ New token made. ¦ 新しいトークンを作りました。 ¦ Nový token byl vytvořen.
+sk_automation_storage ¦ All files access ¦ すべてのファイルへのアクセス ¦ Přístup ke všem souborům
+sk_automation_storage_granted ¦ Granted. The backup batch can write into its own directory. ¦ 許可されています。一括保存は指定のディレクトリに書き込めます。 ¦ Povoleno. Hromadná záloha může zapisovat do svého adresáře.
+sk_automation_storage_missing ¦ Not granted — the backup batch cannot write into its own directory. Tap to allow it. ¦ 許可されていません。一括保存は指定のディレクトリに書き込めません。タップして許可してください。 ¦ Nepovoleno — hromadná záloha nemůže zapisovat do svého adresáře. Klepnutím přístup povolíte.
+sk_automation_channel ¦ Backup automation ¦ 保存の自動化 ¦ Automatizace záloh
+sk_automation_exporting ¦ Writing the backup… ¦ 保存しています… ¦ Zapisuje se záloha…
+sk_automation_importing ¦ Restoring the backup… ¦ 復元しています… ¦ Obnovuje se záloha…
+sk_ui_sec_filters ¦ Filters ¦ 絞り込み ¦ Filtry
+sk_ui_reset_filters ¦ Reset the order of the filters ¦ 絞り込みの並び順を初期化 ¦ Obnovit pořadí filtrů
+sk_ui_reset_filters_note ¦ Puts the filters, their groups and the pinned ones back as they were at first. ¦ 絞り込み、その組、固定したものを最初の状態に戻します。 ¦ Vrátí filtry, jejich skupiny a připnuté filtry do původního stavu.
+sk_role_filter_on ¦ Filter: its accent ¦ 絞り込み: 強調色 ¦ Filtr: zvýraznění
+sk_role_filter_off ¦ Filter: frame of one that is off ¦ 絞り込み: オフのときの枠 ¦ Filtr: rámeček vypnutého
+sk_role_filter_glow ¦ Filter: glow of the fold button ¦ 絞り込み: 開閉ボタンの光 ¦ Filtr: záře tlačítka rozbalení
+sk_role_filter_badge ¦ Filter: badge with the number that are on ¦ 絞り込み: オンの数の印 ¦ Filtr: odznak s počtem zapnutých
+sk_role_filter_count ¦ Filter: how many were found ¦ 絞り込み: 見つかった数 ¦ Filtr: počet nalezených
+sk_role_kind_letter ¦ Kind: letters ¦ 種類: 字 ¦ Druh: písmena
+sk_role_kind_mark ¦ Kind: marks ¦ 種類: 結合記号 ¦ Druh: diakritická znaménka
+sk_role_kind_number ¦ Kind: numbers ¦ 種類: 数字 ¦ Druh: číslice
+sk_role_kind_punctuation ¦ Kind: punctuation ¦ 種類: 句読点 ¦ Druh: interpunkce
+sk_role_kind_symbol ¦ Kind: symbols ¦ 種類: 記号 ¦ Druh: symboly
+sk_role_kind_other ¦ Kind: other ¦ 種類: その他 ¦ Druh: ostatní
+sk_size_filter_on_frame ¦ Frame of a filter that is on ¦ オンの絞り込みの枠 ¦ Rámeček zapnutého filtru
+sk_size_filter_off_frame ¦ Frame of a filter that is off ¦ オフの絞り込みの枠 ¦ Rámeček vypnutého filtru
+sk_size_filter_glow ¦ Strength of the glow ¦ 光の強さ ¦ Síla záře
+sk_size_filter_bar ¦ Height of the share bar ¦ 割合の帯の高さ ¦ Výška pruhu podílů
+sk_size_filter_bar_chosen ¦ Height of the chosen part of the share bar ¦ 割合の帯の選んだ部分の高さ ¦ Výška zvolené části pruhu podílů
+sk_size_filter_dim ¦ Brightness of the parts not chosen ¦ 選んでいない部分の明るさ ¦ Jas nezvolených částí
+sk_size_filter_badge ¦ Size of the badge ¦ 印の大きさ ¦ Velikost odznaku
+sk_size_filter_chip ¦ Least height of a chip ¦ 札の最小の高さ ¦ Nejmenší výška štítku
+filter_all ¦ All ¦ すべて ¦ Vše
+filter_more ¦ All ¦ すべて ¦ Vše
+filter_less ¦ Less ¦ 少なく ¦ Méně
+filter_clear ¦ Clear ¦ 解除 ¦ Zrušit
+filter_none_on ¦ No filter is on ¦ 絞り込みなし ¦ Žádný filtr není zapnut
+filter_help ¦ Hold a chip and drag it: rearrange, or pin it up in the row. ¦ 札を長押しして動かすと、並べ替えたり上の行に固定したりできます。 ¦ Štítek podržte a přetáhněte: přeuspořádáte jej, nebo připnete nahoru do řádku.
+filter_help_chip ¦ A tap switches it on or off. Hold it and carry it to move it within its line, or up into the row to pin it there; carried back down from the row, it is unpinned. ¦ タップでオン・オフを切り替えます。長押しして動かすと行の中で並べ替えられ、上の行まで運ぶとそこに固定されます。上の行から下へ戻すと固定が外れます。 ¦ Klepnutím jej zapnete nebo vypnete. Podržením a přenesením jej přesunete v jeho řádku, nebo nahoru do řádku, kde se připne; přenesením z řádku zpět dolů se odepne.
+filter_help_group ¦ A group of filters. Hold its name and carry it up or down to move the whole line. ¦ 絞り込みの組です。名前を長押しして上下に運ぶと、行ごと動かせます。 ¦ Skupina filtrů. Podržte její název a přeneste jej nahoru či dolů, přesune se celý řádek.
+filter_fold ¦ Fold the filters ¦ 絞り込みを畳む ¦ Sbalit filtry
+filter_unfold ¦ Unfold the filters ¦ 絞り込みを開く ¦ Rozbalit filtry
+filter_switch_off ¦ Switch off ¦ オフにする ¦ Vypnout
+filter_group_state ¦ State ¦ 種類 ¦ Druh
+filter_group_script ¦ Script ¦ 用字系 ¦ Písmo
+filter_group_is ¦ Is ¦ 性質 ¦ Je
+filter_group_version ¦ Version ¦ バージョン ¦ Verze
+filter_group_font ¦ Font ¦ フォント ¦ Font
+filter_group_sort ¦ Sort by ¦ 並び順 ¦ Řadit podle
+filter_kind_letter ¦ Letters ¦ 字 ¦ Písmena
+filter_kind_mark ¦ Marks ¦ 結合記号 ¦ Znaménka
+filter_kind_number ¦ Numbers ¦ 数字 ¦ Číslice
+filter_kind_punctuation ¦ Punctuation ¦ 句読点 ¦ Interpunkce
+filter_kind_symbol ¦ Symbols ¦ 記号 ¦ Symboly
+filter_kind_other ¦ Other ¦ その他 ¦ Ostatní
+filter_is_emoji ¦ Emoji ¦ 絵文字 ¦ Emoji
+filter_is_mirrored ¦ Mirrored ¦ 鏡像 ¦ Zrcadlené
+filter_is_space ¦ Space ¦ 空白 ¦ Mezera
+filter_is_invisible ¦ Invisible ¦ 見えない文字 ¦ Neviditelné
+filter_is_ideograph ¦ Ideograph ¦ 漢字 ¦ Ideogram
+filter_sort_nearest ¦ Nearest first ¦ 近い順 ¦ Nejbližší první
+filter_sort_code ¦ Code point ¦ 符号位置 ¦ Kódový bod
+filter_sort_name ¦ Name ¦ 名前 ¦ Název
+filter_note_typed ¦ A filter typed into the search. ¦ 検索欄に入力した絞り込みです。 ¦ Filtr napsaný do hledání.
+filter_note_kind ¦ Characters of this kind only. The share bar under the search shows how many of what was found are of each kind. ¦ この種類の文字だけを表示します。検索欄の下の帯は、見つかった文字の種類ごとの割合です。 ¦ Jen znaky tohoto druhu. Pruh pod hledáním ukazuje, kolik nalezených znaků je kterého druhu.
+filter_note_script ¦ Characters of this script only. ¦ この用字系の文字だけを表示します。 ¦ Jen znaky tohoto písma.
+filter_note_version ¦ Characters added in this version of Unicode. ¦ この Unicode バージョンで追加された文字です。 ¦ Znaky přidané v této verzi Unicode.
+filter_note_font ¦ Characters this font has. ¦ このフォントに収録されている文字です。 ¦ Znaky, které tento font obsahuje.
+filter_note_sort ¦ The order in which what was found is shown. ¦ 見つかった文字を表示する順番です。 ¦ Pořadí, v němž se nalezené znaky zobrazují.
+sk_role_tab_label ¦ Tab: label of the one in front ¦ タブ: 手前のタブの文字 ¦ Záložka: popisek té vpředu
+sk_role_tab_dim ¦ Tab: label of those behind ¦ タブ: 後ろのタブの文字 ¦ Záložka: popisek těch vzadu
+sk_role_tab_frame ¦ Tab: its line ¦ タブ: 線 ¦ Záložka: linka
+sk_size_tab_frame ¦ Width of the tab line ¦ タブの線の太さ ¦ Šířka linky záložek
+sk_size_tab_label ¦ Size of the tab labels ¦ タブの文字の大きさ ¦ Velikost popisků záložek
 """)
 
 

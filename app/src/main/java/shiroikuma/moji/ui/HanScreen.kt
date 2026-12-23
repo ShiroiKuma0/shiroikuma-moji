@@ -36,7 +36,12 @@ import shiroikuma.moji.data.Ucd
 import shiroikuma.moji.sk.SkPill
 import shiroikuma.moji.sk.SkRole
 import shiroikuma.moji.sk.SkUi
-import shiroikuma.moji.sk.m3.FilterChip
+import shiroikuma.moji.sk.FilterChip
+import shiroikuma.moji.sk.SkTab
+import shiroikuma.moji.sk.SkTabBar
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.ui.text.font.FontWeight
 
 /** Finding an ideograph that cannot be typed: by its radical and the strokes beside it, or by how it is read. */
 @Composable
@@ -46,11 +51,10 @@ fun HanScreen(ucd: Ucd, nav: Nav, screen: Screen.HanLookup) {
     val han by produceState<Han?>(null) { value = withContext(Dispatchers.Default) { Moji.han() } }
     Column(Modifier.fillMaxSize()) {
         TopBar(stringResource(R.string.han_title), { nav.back() })
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)) {
-            FilterChip(!screen.byReading, { screen.byReading = false }, { Text(stringResource(R.string.han_by_radical)) })
-            Spacer(Modifier.width(6.dp))
-            FilterChip(screen.byReading, { screen.byReading = true }, { Text(stringResource(R.string.han_by_reading)) })
-        }
+        SkTabBar(
+            listOf(SkTab(stringResource(R.string.han_by_radical), Icons.Rounded.GridView, SkUi.color(SkRole.ICON_VIEW)), SkTab(stringResource(R.string.han_by_reading), Icons.Rounded.Translate, SkUi.color(SkRole.ICON_CONTACT))),
+            if (screen.byReading) 1 else 0, { screen.byReading = it == 1 }, Modifier.padding(bottom = 4.dp),
+        )
         val data = han
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
@@ -70,6 +74,9 @@ fun HanScreen(ucd: Ucd, nav: Nav, screen: Screen.HanLookup) {
 private fun ByRadical(ucd: Ucd, nav: Nav, data: Han, screen: Screen.HanLookup) {
     val radical = data.radicals.firstOrNull { it.number == screen.radical }
     val residuals = remember(screen.radical) { data.residuals(screen.radical) }
+    // How many ideographs each number of further strokes has: the counts on the chips.
+    val counts = remember(screen.radical) { residuals.associateWith { r -> data.byRadical(screen.radical, r).count { ucd.ordinal(it) >= 0 } } }
+    val total = counts.values.sum()
     val sections = remember(screen.radical, screen.residual) {
         val context = Unit
         if (screen.residual >= 0) listOf(GridSection(null, null, data.byRadical(screen.radical, screen.residual).map { ucd.ordinal(it) }.filter { it >= 0 }.toIntArray()))
@@ -79,14 +86,14 @@ private fun ByRadical(ucd: Ucd, nav: Nav, data: Han, screen: Screen.HanLookup) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.han_radical_chosen, screen.radical, radical?.let { Moji.text(it.ideograph) }.orEmpty()), color = SkUi.color(SkRole.TEXT_HEADING), fontSize = labelSize(), modifier = Modifier.weight(1f))
+            Text(grouped(if (screen.residual < 0) total else counts[screen.residual] ?: 0), color = SkUi.color(SkRole.FILTER_COUNT), fontSize = labelSize(), fontWeight = FontWeight.Bold)
+            Text(" / " + grouped(total), color = SkUi.color(SkRole.FILTER_COUNT).copy(alpha = 0.6f), fontSize = noteSize(), modifier = Modifier.padding(end = 10.dp))
             SkPill(stringResource(R.string.han_other_radical), icon = Icons.Rounded.GridView, textSize = noteSize()) { screen.radical = 0 }
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 4.dp)) {
-            FilterChip(screen.residual < 0, { screen.residual = -1 }, { Text(stringResource(R.string.han_all)) })
-            residuals.forEach { r ->
-                Spacer(Modifier.width(6.dp))
-                FilterChip(screen.residual == r, { screen.residual = r }, { Text(stringResource(R.string.han_plus, r)) })
-            }
+        val accent = SkUi.color(SkRole.FILTER_ON)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(stringResource(R.string.han_all), accent, screen.residual < 0, { screen.residual = -1 }, count = total)
+            residuals.forEach { r -> FilterChip(stringResource(R.string.han_plus, r), accent, screen.residual == r, { screen.residual = if (screen.residual == r) -1 else r }, count = counts[r]) }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) { CharacterGrid(ucd, nav, sections, remember(screen.radical, screen.residual) { androidx.compose.foundation.lazy.LazyListState() }) }
     }
@@ -101,8 +108,9 @@ private fun ByReading(ucd: Ucd, nav: Nav, data: Han, screen: Screen.HanLookup) {
         value = withContext(Dispatchers.Default) { data.byReading(screen.reading) { isActive }.map { ucd.ordinal(it) }.filter { it >= 0 }.toIntArray() }
     }
     Column(Modifier.fillMaxSize()) {
-        SearchField(screen.reading, { screen.reading = it }, stringResource(R.string.han_reading_hint), Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp))
         val now = found
+        SearchField(screen.reading, { screen.reading = it }, stringResource(R.string.han_reading_hint), Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+            found = if (screen.reading.isBlank()) null else now?.let { grouped(it.size) } ?: "…", total = grouped(data.size))
         val sections = remember(now) { now?.let { listOf(GridSection(null, null, it)) } }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {

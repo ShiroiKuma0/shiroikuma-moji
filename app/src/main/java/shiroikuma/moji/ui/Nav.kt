@@ -13,6 +13,10 @@ sealed class Screen {
         var query by mutableStateOf("")
         val grid = LazyListState()
         var jump by mutableStateOf<GridJump?>(null)
+        /** The filters that are on ("script:Latn", "is:emoji"), the chosen kind of the share bar ("kind:S") and the order. */
+        var filters by mutableStateOf<List<String>>(emptyList())
+        var kind by mutableStateOf<String?>(null)
+        var sort by mutableStateOf(SORT_NEAREST)
     }
 
     /** The page of one character. */

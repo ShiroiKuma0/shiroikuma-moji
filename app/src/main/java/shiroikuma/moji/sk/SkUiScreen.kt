@@ -1,5 +1,10 @@
 package shiroikuma.moji.sk
 
+import shiroikuma.moji.automation.AutomationAuth
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.CreateNewFolder
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -57,6 +62,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.ImportExport
@@ -170,10 +176,12 @@ fun SkUiScreen(onBack: () -> Unit, onOpenAppSettings: (() -> Unit)?) {
         PageSection("bars", R.string.sk_ui_sec_bars, Icons.Rounded.CallToAction, SkRole.SEC_FRAME, preview = { BarsPreview() }, rows = skGroupRows(SkGroup.BARS)) { GroupSection(SkGroup.BARS) },
         PageSection("toasts", R.string.sk_ui_sec_toasts, Icons.Rounded.Notifications, SkRole.SEC_FLASH, preview = { ToastPreview() }, rows = skGroupRows(SkGroup.TOASTS)) { GroupSection(SkGroup.TOASTS) },
         PageSection("glyphs", R.string.sk_ui_sec_glyphs, Icons.Rounded.Translate, SkRole.SEC_BASE, preview = { shiroikuma.moji.ui.GlyphsPreview() }, rows = skGroupRows(SkGroup.GLYPHS, listOf(SkFont.GLYPH))) { GroupSection(SkGroup.GLYPHS, listOf(SkFont.GLYPH)) },
+        PageSection("filters", R.string.sk_ui_sec_filters, Icons.Rounded.FilterList, SkRole.SEC_CONTROLS, rows = skGroupRows(SkGroup.FILTERS)) { GroupSection(SkGroup.FILTERS) },
         PageSection("diagnostics", R.string.sk_ui_sec_diag, Icons.Rounded.BugReport, SkRole.SEC_WARN, rows = diagRows) { DiagSection() },
         PageSection("section_icons", R.string.sk_ui_sec_section_icons, Icons.Rounded.Category, SkRole.SEC_BASE, preview = { SectionIconsPreview() }, rows = skGroupRows(SkGroup.SECTION_ICONS)) { GroupSection(SkGroup.SECTION_ICONS) },
-        PageSection("backup", R.string.sk_ui_sec_backup, Icons.Rounded.ImportExport, SkRole.SEC_REACH, rows = listOf(skRow(R.string.sk_backup_open)), words = listOf(R.string.sk_backup_intro)) { BackupSection() },
-        PageSection("maintenance", R.string.sk_ui_sec_maintenance, Icons.Rounded.Build, SkRole.SEC_WARN, rows = listOf(skRow(R.string.sk_ui_reset_order, R.string.sk_ui_reset_order_note), skRow(R.string.sk_ui_reset_colours, R.string.sk_ui_reset_colours_note), skRow(R.string.sk_ui_reset_all, R.string.sk_ui_reset_all_note))) { MaintenanceSection() },
+        PageSection("backup", R.string.sk_ui_sec_backup, Icons.Rounded.ImportExport, SkRole.SEC_REACH, rows = listOf(skRow(R.string.sk_backup_open), skRow(R.string.sk_automation_enabled), skRow(R.string.sk_automation_use_token), skRow(R.string.sk_automation_storage)),
+            words = listOf(R.string.sk_backup_intro, R.string.sk_automation_title, R.string.sk_automation_enabled_note)) { BackupSection() },
+        PageSection("maintenance", R.string.sk_ui_sec_maintenance, Icons.Rounded.Build, SkRole.SEC_WARN, rows = listOf(skRow(R.string.sk_ui_reset_order, R.string.sk_ui_reset_order_note), skRow(R.string.sk_ui_reset_filters, R.string.sk_ui_reset_filters_note), skRow(R.string.sk_ui_reset_colours, R.string.sk_ui_reset_colours_note), skRow(R.string.sk_ui_reset_all, R.string.sk_ui_reset_all_note))) { MaintenanceSection() },
     )
     val inOrder = ordered(sections, SkUi.sectionOrder)
     // The search: the index is read once, off the main thread; a tapped hit is gone to below.
@@ -538,6 +546,58 @@ internal fun GroupSection(group: SkGroup, fonts: List<SkFont> = emptyList()) {
 }
 
 /**
+ * The automation of the sister apps, under the rows of Export / Import: the master switch (on),
+ * "Use authorization token?" (off), the token while it is asked for, and all files access, which
+ * the batch's own directory needs, in the warning's red until it is granted.
+ */
+@Composable
+private fun AutomationRows() {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(AutomationAuth.enabled(context)) }
+    var useToken by remember { mutableStateOf(AutomationAuth.requireToken(context)) }
+    var token by remember { mutableStateOf(if (useToken) AutomationAuth.token(context) else "") }
+    var resumed by remember { mutableStateOf(0) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumed++ }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    SubHeader(stringResource(R.string.sk_automation_title))
+    ToggleRow(stringResource(R.string.sk_automation_enabled), enabled, description = stringResource(R.string.sk_automation_enabled_note), level = 2,
+        icon = Icons.Rounded.Sync, tint = SkRole.ICON_CALL) { AutomationAuth.setEnabled(context, it); enabled = it }
+    ToggleRow(stringResource(R.string.sk_automation_use_token), useToken,
+        description = stringResource(if (useToken) R.string.sk_automation_use_token_on_note else R.string.sk_automation_use_token_off_note), level = 2,
+        icon = Icons.Rounded.Key, tint = SkRole.ICON_CONTACT) {
+        AutomationAuth.setRequireToken(context, it); useToken = it
+        if (it) token = AutomationAuth.token(context)
+    }
+    if (useToken) {
+        ActionRow(AutomationAuth.abbreviated(token), Icons.Rounded.ContentCopy, SkRole.ICON_SHARE, description = stringResource(R.string.sk_automation_token_note), level = 2) {
+            context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("token", token))
+            SkToast.show(context.getString(R.string.sk_automation_token_copied))
+        }
+        ActionRow(stringResource(R.string.sk_automation_token_regenerate), Icons.Rounded.RestartAlt, description = stringResource(R.string.sk_automation_token_regenerate_note), level = 2, destructive = true) {
+            token = AutomationAuth.regenerate(context)
+            SkToast.show(context.getString(R.string.sk_automation_token_regenerated))
+        }
+    }
+    if (android.os.Build.VERSION.SDK_INT >= 30) {
+        val granted = remember(resumed) { android.os.Environment.isExternalStorageManager() }
+        ActionRow(
+            stringResource(R.string.sk_automation_storage), Icons.Rounded.CreateNewFolder, SkRole.ICON_VIEW,
+            description = stringResource(if (granted) R.string.sk_automation_storage_granted else R.string.sk_automation_storage_missing),
+            descriptionWarns = !granted, level = 2, opens = true,
+        ) {
+            val app = android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, android.net.Uri.parse("package:" + context.packageName))
+            try { context.startActivity(app) } catch (_: android.content.ActivityNotFoundException) {
+                runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+            }
+        }
+    }
+}
+
+/**
  * Export / Import: the backup directory, in the warning's red until one is set, the newest backup
  * there, and the pill that opens the panel.
  */
@@ -550,6 +610,7 @@ private fun BackupSection() {
     DirectoryBox(Modifier.padding(start = skIndent(1), end = SK_EDGE, top = 2.dp, bottom = 2.dp), onPick = pickDirectory)
     NewestBackupNote(newest, Modifier.padding(start = skIndent(1), end = SK_EDGE, bottom = 2.dp))
     ActionRow(stringResource(R.string.sk_backup_open), Icons.Rounded.ImportExport, SkRole.ICON_SHARE, main = true, opens = true) { panel = true }
+    AutomationRows()
     if (panel) SkBackupPanel(onDismiss = { panel = false }, onFinished = { panel = false })
 }
 
@@ -557,6 +618,7 @@ private fun BackupSection() {
 private fun MaintenanceSection() {
     var confirm by remember { mutableStateOf(0) }
     ActionRow(stringResource(R.string.sk_ui_reset_order), Icons.Rounded.RestartAlt, SkRole.ICON_CALL, description = stringResource(R.string.sk_ui_reset_order_note)) { SkUi.resetSectionOrder() }
+    ActionRow(stringResource(R.string.sk_ui_reset_filters), Icons.Rounded.RestartAlt, SkRole.ICON_CALL, description = stringResource(R.string.sk_ui_reset_filters_note)) { SkUi.resetFilterLayout() }
     ActionRow(stringResource(R.string.sk_ui_reset_colours), Icons.Rounded.RestartAlt, description = stringResource(R.string.sk_ui_reset_colours_note), destructive = true) { confirm = 1 }
     ActionRow(stringResource(R.string.sk_ui_reset_all), Icons.Rounded.DeleteForever, description = stringResource(R.string.sk_ui_reset_all_note), destructive = true) { confirm = 2 }
     if (confirm != 0) {

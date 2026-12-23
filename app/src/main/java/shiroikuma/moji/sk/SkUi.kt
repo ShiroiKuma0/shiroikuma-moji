@@ -15,7 +15,7 @@ import org.json.JSONObject
 import shiroikuma.moji.R
 
 /** The sections of the UI page a role, a measure or a font is set in. */
-enum class SkGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, BARS, TOASTS, GLYPHS, SECTION_ICONS }
+enum class SkGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, BARS, TOASTS, GLYPHS, FILTERS, SECTION_ICONS }
 
 /**
  * The role table. The two primaries and the colours that carry a meaning are written in [Sk], once,
@@ -92,6 +92,9 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     BAR_NAVIGATION("bar_navigation", SkGroup.BARS, Sk.BLACK, R.string.sk_role_bar_navigation),
     BAR_TOP_GROUND("bar_top_ground", SkGroup.BARS, Sk.BLACK, R.string.sk_role_bar_top_ground),
     BAR_TOP_TITLE("bar_top_title", SkGroup.BARS, Sk.YELLOW, R.string.sk_role_bar_top_title),
+    TAB_LABEL("tab_label", SkGroup.BARS, Sk.YELLOW, R.string.sk_role_tab_label),
+    TAB_DIM("tab_dim", SkGroup.BARS, Sk.DIM_GOLD, R.string.sk_role_tab_dim),
+    TAB_FRAME("tab_frame", SkGroup.BARS, Sk.YELLOW, R.string.sk_role_tab_frame),
 
     // Toasts
     TOAST_GROUND("toast_ground", SkGroup.TOASTS, Sk.BLACK, R.string.sk_role_toast_ground),
@@ -111,6 +114,19 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     METRIC_LINE("metric_line", SkGroup.GLYPHS, Sk.OLIVE, R.string.sk_role_metric_line),
     COMPARE_FIRST("compare_first", SkGroup.GLYPHS, Sk.YELLOW, R.string.sk_role_compare_first),
     COMPARE_SECOND("compare_second", SkGroup.GLYPHS, Sk.LIGHT_BLUE, R.string.sk_role_compare_second),
+
+    // Filters: the one look of a list that is narrowed, and the kinds of character of the share bar
+    FILTER_ON("filter_on", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_on),
+    FILTER_OFF("filter_off", SkGroup.FILTERS, Sk.DARK_ACCENT, R.string.sk_role_filter_off),
+    FILTER_GLOW("filter_glow", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_glow),
+    FILTER_BADGE("filter_badge", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_badge),
+    FILTER_COUNT("filter_count", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_count),
+    KIND_LETTER("kind_letter", SkGroup.FILTERS, Sk.LIGHT_BLUE, R.string.sk_role_kind_letter),
+    KIND_MARK("kind_mark", SkGroup.FILTERS, Sk.ROSE, R.string.sk_role_kind_mark),
+    KIND_NUMBER("kind_number", SkGroup.FILTERS, Sk.GREEN, R.string.sk_role_kind_number),
+    KIND_PUNCTUATION("kind_punctuation", SkGroup.FILTERS, Sk.ORANGE, R.string.sk_role_kind_punctuation),
+    KIND_SYMBOL("kind_symbol", SkGroup.FILTERS, Sk.HEAVY_BLUE, R.string.sk_role_kind_symbol),
+    KIND_OTHER("kind_other", SkGroup.FILTERS, Sk.RED, R.string.sk_role_kind_other),
 
     // Section icons: what kind of thing a section of the page is
     SEC_BASE("sec_base", SkGroup.SECTION_ICONS, Sk.YELLOW, R.string.sk_role_sec_base),
@@ -157,6 +173,18 @@ enum class SkSize(val key: String, val group: SkGroup, val default: Int, val min
     GLYPH_CELL_LINE("glyph_cell_line", SkGroup.GLYPHS, 100, 0, 400, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_glyph_cell_line),
     GLYPH_FILL("glyph_fill", SkGroup.GLYPHS, 62, 30, 90, 2, SkUnit.PERCENT, R.string.sk_size_glyph_fill),
 
+    TAB_FRAME("tab_frame_width", SkGroup.BARS, 180, 50, 600, 10, SkUnit.DP_HUNDREDTHS, R.string.sk_size_tab_frame),
+    TAB_LABEL("tab_label_size", SkGroup.BARS, 15, 10, 24, 1, SkUnit.SP, R.string.sk_size_tab_label),
+
+    FILTER_ON_FRAME("filter_on_frame", SkGroup.FILTERS, 300, 50, 800, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_filter_on_frame),
+    FILTER_OFF_FRAME("filter_off_frame", SkGroup.FILTERS, 125, 50, 800, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_filter_off_frame),
+    FILTER_GLOW("filter_glow", SkGroup.FILTERS, 100, 0, 200, 10, SkUnit.PERCENT, R.string.sk_size_filter_glow),
+    FILTER_BAR("filter_bar", SkGroup.FILTERS, 6, 2, 24, 1, SkUnit.DP, R.string.sk_size_filter_bar),
+    FILTER_BAR_CHOSEN("filter_bar_chosen", SkGroup.FILTERS, 10, 2, 24, 1, SkUnit.DP, R.string.sk_size_filter_bar_chosen),
+    FILTER_DIM("filter_dim", SkGroup.FILTERS, 38, 10, 100, 2, SkUnit.PERCENT, R.string.sk_size_filter_dim),
+    FILTER_BADGE("filter_badge", SkGroup.FILTERS, 18, 12, 32, 1, SkUnit.DP, R.string.sk_size_filter_badge),
+    FILTER_CHIP("filter_chip", SkGroup.FILTERS, 34, 24, 56, 1, SkUnit.DP, R.string.sk_size_filter_chip),
+
 }
 
 /** The settable fonts. A value is an id of [SkFonts]. */
@@ -198,6 +226,7 @@ object SkUi {
     private const val RECENT = "recent_colors"
     private const val ORDER = "section_order"
     private const val OPEN = "sections_open"
+    private const val FILTERS = "filter_layout"
     const val LANGUAGE = "app_language"
     private const val EXPORT_DIR = "export_dir"
     private const val DIAG_KEEP_DAYS = "diag_keep_days"
@@ -222,6 +251,9 @@ object SkUi {
     var recentColors by mutableStateOf<List<Int>>(emptyList())
         private set
     var sectionOrder by mutableStateOf<List<String>>(emptyList())
+        private set
+    /** Per screen with filters: their order, the pinned ones, and how the fold-under stands ([FilterLayout]). */
+    var filterLayout by mutableStateOf("")
         private set
     var openSections by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -261,6 +293,7 @@ object SkUi {
         recentColors = csv(p.getString(RECENT, "")).mapNotNull { it.toLongOrNull(16)?.toInt() }
         sectionOrder = csv(p.getString(ORDER, ""))
         openSections = csv(p.getString(OPEN, "")).toSet()
+        filterLayout = p.getString(FILTERS, "").orEmpty()
         exportDir = p.getString(EXPORT_DIR, "").orEmpty()
         diagKeepDays = p.getInt(DIAG_KEEP_DAYS, 0).coerceIn(0, DIAG_KEEP_MAX)
         revision++
@@ -337,6 +370,16 @@ object SkUi {
         prefs?.edit()?.remove(ORDER)?.apply()
     }
 
+    fun storeFilterLayout(encoded: String) {
+        filterLayout = encoded
+        prefs?.edit()?.putString(FILTERS, encoded)?.apply()
+    }
+
+    fun resetFilterLayout() {
+        filterLayout = ""
+        prefs?.edit()?.remove(FILTERS)?.apply()
+    }
+
     fun setSectionOpen(key: String, open: Boolean) {
         val next = if (open) openSections + key else openSections - key
         openSections = next
@@ -374,7 +417,7 @@ object SkUi {
         SkSize.entries.forEach { s -> "s_${s.key}".let { k -> if (json.has(k)) (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt().coerceIn(s.min, s.max)) } else e.remove(k) } }
         SkFont.entries.forEach { f -> "f_${f.key}".let { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } ?: e.remove(k) } }
         DIAG_KEEP_DAYS.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt().coerceIn(0, DIAG_KEEP_MAX)) } ?: e.remove(k) }
-        listOf(RECENT, ORDER, OPEN, LANGUAGE).forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } }
+        listOf(RECENT, ORDER, OPEN, LANGUAGE, FILTERS).forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } }
         e.commit()
         load()
     }

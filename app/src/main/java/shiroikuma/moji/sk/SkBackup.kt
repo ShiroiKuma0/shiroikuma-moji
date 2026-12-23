@@ -45,6 +45,9 @@ object SkBackup {
         val entry: String get() = if (this == FONTS) "fonts/" else "$id.json"
 
         companion object {
+            /** The ids are wire names of the automation contract: they never change. */
+            fun ofId(id: String): Cat? = entries.firstOrNull { it.id == id }
+            val defaults: Set<Cat> get() = entries.filter { it.onByDefault }.toSet()
             fun ofEntry(name: String): Cat? = entries.firstOrNull { if (it == FONTS) name.startsWith("fonts/") else name == it.entry }
         }
     }
@@ -97,8 +100,16 @@ object SkBackup {
 
     // ------------------------------------------------------------------ writing
 
-    /** Writes [categories] into [out] as a ZIP and closes it. Returns the categories written. */
-    fun writeZip(context: Context, categories: Set<Cat>, out: OutputStream): Set<Cat> {
+    /**
+     * Writes [categories] into [out] as a ZIP and closes it. [onProgress] is told the category being
+     * written, its position and the count; [isCancelled] is asked between categories and between
+     * font files, so that a cancel unwinds at a boundary. Returns the categories written.
+     */
+    fun writeZip(
+        context: Context, categories: Set<Cat>, out: OutputStream,
+        onProgress: ((cat: Cat, position: Int, total: Int) -> Unit)? = null,
+        isCancelled: () -> Boolean = { false },
+    ): Set<Cat> {
         val ordered = Cat.entries.filter { it in categories }
         val written = LinkedHashSet<Cat>()
         ZipOutputStream(out).use { zip ->
@@ -110,11 +121,14 @@ object SkBackup {
                 put("createdTs", System.currentTimeMillis())
                 put("categories", JSONArray(ordered.map { it.id }))
             })
-            ordered.forEach { cat ->
+            ordered.forEachIndexed { index, cat ->
+                if (isCancelled()) return written
+                onProgress?.invoke(cat, index + 1, ordered.size)
                 when (cat) {
                     Cat.UI -> zip.json(cat.entry, SkUi.toJson())
                     Cat.APP -> zip.json(cat.entry, prefsToJson(context, SkUi.APP_PREFS))
                     Cat.FONTS -> SkFonts.dir(context).listFiles().orEmpty().filter { it.isFile && !it.name.endsWith(".part") }.sortedBy { it.name }.forEach { font ->
+                        if (isCancelled()) return written
                         zip.putNextEntry(ZipEntry("fonts/${font.name}"))
                         font.inputStream().use { it.copyTo(zip) }
                         zip.closeEntry()
@@ -137,7 +151,11 @@ object SkBackup {
      * name and takes its final name only once it is complete; a failure removes the part, so
      * that nothing half-written ever looks like a backup.
      */
-    fun exportToTree(context: Context, tree: Uri, categories: Set<Cat>): Written {
+    fun exportToTree(
+        context: Context, tree: Uri, categories: Set<Cat>,
+        onProgress: ((cat: Cat, position: Int, total: Int) -> Unit)? = null,
+        isCancelled: () -> Boolean = { false },
+    ): Written? {
         val resolver = context.contentResolver
         val name = fileName()
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
@@ -145,7 +163,8 @@ object SkBackup {
         try {
             part = DocumentsContract.createDocument(resolver, parent, MIME_ZIP, "$name.part") ?: error("no document")
             val counter = Counting(resolver.openOutputStream(part) ?: error("no stream"))
-            val written = writeZip(context, categories, counter)
+            val written = writeZip(context, categories, counter, onProgress, isCancelled)
+            if (isCancelled()) { DocumentsContract.deleteDocument(resolver, part); return null }
             DocumentsContract.renameDocument(resolver, part, name) ?: error("no rename")
             return Written(name, counter.count, written.size)
         } catch (e: Exception) {
@@ -154,7 +173,35 @@ object SkBackup {
         }
     }
 
-    private class Counting(val out: OutputStream) : OutputStream() {
+    /**
+     * Writes the backup into the plain directory [dir] (made if missing): under a ".part" name
+     * first, renamed once whole, removed on a failure or a cancel. Null when cancelled.
+     */
+    fun exportToDirectory(
+        context: Context, dir: File, categories: Set<Cat>,
+        onProgress: ((cat: Cat, position: Int, total: Int) -> Unit)? = null,
+        isCancelled: () -> Boolean = { false },
+    ): Written? {
+        if (!dir.isDirectory && !dir.mkdirs()) error("cannot create ${dir.path}")
+        val target = File(dir, fileName())
+        val part = File(dir, "${target.name}.part")
+        try {
+            val written = writeZip(context, categories, part.outputStream(), onProgress, isCancelled)
+            if (isCancelled()) return null
+            if (!part.renameTo(target)) error("cannot rename to ${target.name}")
+            return Written(target.absolutePath, target.length(), written.size)
+        } finally {
+            part.delete()
+        }
+    }
+
+    /** The real path of a directory chosen on the device's own storage ("primary:Backups"), where there is one. */
+    fun treePath(tree: String): String? = runCatching {
+        val id = DocumentsContract.getTreeDocumentId(Uri.parse(tree))
+        if (id.startsWith("primary:")) "/storage/emulated/0/" + id.removePrefix("primary:") else null
+    }.getOrNull()
+
+    internal class Counting(val out: OutputStream) : OutputStream() {
         var count = 0L
         override fun write(b: Int) { out.write(b); count++ }
         override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len); count += len }

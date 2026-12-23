@@ -42,7 +42,8 @@ import shiroikuma.moji.data.Ucd
 import shiroikuma.moji.sk.SkRole
 import shiroikuma.moji.sk.SkSize
 import shiroikuma.moji.sk.SkUi
-import shiroikuma.moji.sk.m3.FilterChip
+import shiroikuma.moji.sk.SkTab
+import shiroikuma.moji.sk.SkTabBar
 
 /** A line of an index: a character that stands for the entry, its name, what else is said of it, and where a tap leads. */
 private class Entry(val sample: Int, val title: String, val second: String, val code: String, val count: Int, val words: String, val open: () -> Unit)
@@ -95,14 +96,9 @@ fun IndexScreen(ucd: Ucd, nav: Nav, screen: Screen.Index) {
 
     Column(Modifier.fillMaxSize()) {
         TopBar(stringResource(R.string.index_title), { nav.back() }, note = stringResource(R.string.version_of, ucd.unicodeVersion) + "  ·  " + stringResource(R.string.count_characters, ucd.size))
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 4.dp)) {
-            tabs.forEachIndexed { i, title ->
-                FilterChip(screen.tab == i, { screen.tab = i }, { Text(stringResource(title) + "  " + lists[i].size) },
-                    leadingIcon = { Icon(tabIcons[i].first, null, tint = SkUi.color(tabIcons[i].second), modifier = Modifier.size(18.dp)) })
-                Spacer(Modifier.width(6.dp))
-            }
-        }
-        SearchField(screen.filter, { screen.filter = it }, stringResource(R.string.index_filter), Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp))
+        SkTabBar(tabs.mapIndexed { i, title -> SkTab(stringResource(title), tabIcons[i].first, SkUi.color(tabIcons[i].second), lists[i].size) }, screen.tab, { screen.tab = it }, Modifier.padding(bottom = 4.dp))
+        SearchField(screen.filter, { screen.filter = it }, stringResource(R.string.index_filter), Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+            found = if (needle.isEmpty()) null else grouped(shown.size), total = grouped(lists[screen.tab].size))
         if (shown.isEmpty()) Notice(stringResource(R.string.search_none))
         else LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = screen.lists[screen.tab]) {
             items(shown) { e ->

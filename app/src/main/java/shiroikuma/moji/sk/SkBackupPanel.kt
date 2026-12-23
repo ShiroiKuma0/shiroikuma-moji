@@ -162,7 +162,7 @@ fun SkBackupPanel(onDismiss: () -> Unit, onFinished: () -> Unit) {
                     else -> {
                         busy = true
                         scope.launch {
-                            val result = withContext(Dispatchers.IO) { runCatching { SkBackup.exportToTree(context, Uri.parse(dir), take) }.onFailure { shiroikuma.moji.diag.Diag.trace(context, "export of a backup failed: $it") } }
+                            val result = withContext(Dispatchers.IO) { runCatching { SkBackup.exportToTree(context, Uri.parse(dir), take)!! }.onFailure { shiroikuma.moji.diag.Diag.trace(context, "export of a backup failed: $it") } }
                             busy = false
                             written++
                             outcome = result.getOrNull()?.let {
