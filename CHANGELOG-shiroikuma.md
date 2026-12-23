@@ -1,8 +1,21 @@
 # Changelog — 白い熊 文字
 
-## 0.1.0+003 — 2026-12-14
+## 0.1.1+000 — 2026-12-23
 
 ### 白い熊 文字
+
+- **The block in its groups**: on the page of a character, “Group” and “Block” open the block
+  as a grid cut into the groups of the names list, each under its subheading with its range,
+  the character marked. “Group” lands on the heading of the group, “Block” on the character;
+  Back returns to the page.
+- **More rows lead somewhere**: “Direction”, “East Asian width”, “Combining class”, “Numeric”,
+  “Mirrored” and “Emoji” list the characters that share the value; for an ideograph, “Strokes”
+  and “Grade” do. “Also in scripts” and “Keywords” are rows of small pills, one for every
+  script and keyword.
+- **New search filters**: `bidi:`, `eaw:`, `ccc:`, `num:`, `strokes:` and `grade:`.
+- A long press copies the value of every row of the page, also of one that leads somewhere.
+
+## 0.1.0+003 — 2026-12-14
 
 - Fixed: the pills of the earlier searches showed their icon only, without the words.
 
