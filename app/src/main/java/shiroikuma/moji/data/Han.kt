@@ -71,6 +71,9 @@ class Han(pack: Pack) {
         return seen.toIntArray()
     }
 
+    /** The ideographs of the school year or list [grade], as [gradeOf] names it. */
+    fun byGrade(grade: Int): IntArray = cps.filterIndexed { i, _ -> this.grade[i].toInt() == grade }.toIntArray()
+
     fun byStrokes(count: Int): IntArray = cps.filterIndexed { i, _ -> strokes[i].toInt() and 0xFF == count }.toIntArray()
 
     /**

@@ -179,6 +179,9 @@ class Ucd(pack: Pack) {
         return out
     }
 
+    /** The subheading of the names list the character stands under; empty where it stands under none. */
+    fun subhead(cp: Int): String = told(cp).firstOrNull { it.kind == D_SUBHEAD }?.text.orEmpty()
+
     /** Every character something is told of, with what: for the one-time reading of all aliases. */
     fun toldCount(): Int = toldCps.size
     fun toldCodePoint(i: Int): Int = toldCps[i]

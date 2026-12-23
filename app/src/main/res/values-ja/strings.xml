@@ -270,7 +270,7 @@
     <string name="menu_codes">一覧に符号位置を表示</string>
     <string name="menu_names">検索結果を名前付きで表示</string>
     <string name="menu_help">検索の使い方</string>
-    <string name="help_body">言葉 — すべての言葉が、順不同で、単語全体・単語の先頭・単語の一部のいずれかとして見つかる必要があります。「left arrow」で LEFTWARDS ARROW が見つかります。名前、別名、英語・日本語・チェコ語のキーワード、HTML と LaTeX の名前、漢字の意味を検索します。つづりを間違えても、近いつづりの言葉が見つかります。\n\n文字 — 貼り付けるか、符号位置を書きます: U+2190、0x2190、\\u2190、&amp;#8592;、2190。\n\n正規表現 — スラッシュで囲むか、「.*」を入にします: /^LATIN .* WITH CARON$/。名前と別名に対して、大文字と小文字を区別せずに照合します。\n\n絞り込み — 単独でも、言葉と一緒でも使えます:\nblock:arrows\nscript:greek  script:Grek\ncat:Lu  cat:S\nage:18  age:&gt;=15\nfont:unifont\nhan:bun  han:ブン  han:wen\nis:emoji  is:space  is:invisible</string>
+    <string name="help_body">言葉 — すべての言葉が、順不同で、単語全体・単語の先頭・単語の一部のいずれかとして見つかる必要があります。「left arrow」で LEFTWARDS ARROW が見つかります。名前、別名、英語・日本語・チェコ語のキーワード、HTML と LaTeX の名前、漢字の意味を検索します。つづりを間違えても、近いつづりの言葉が見つかります。\n\n文字 — 貼り付けるか、符号位置を書きます: U+2190、0x2190、\\u2190、&amp;#8592;、2190。\n\n正規表現 — スラッシュで囲むか、「.*」を入にします: /^LATIN .* WITH CARON$/。名前と別名に対して、大文字と小文字を区別せずに照合します。\n\n絞り込み — 単独でも、言葉と一緒でも使えます:\nblock:arrows\nscript:greek  script:Grek\ncat:Lu  cat:S\nage:18  age:&gt;=15\nfont:unifont\nhan:bun  han:ブン  han:wen\nis:emoji  is:space  is:invisible  is:mirrored\nbidi:R  eaw:W  ccc:230  num:19\nstrokes:4  grade:1</string>
     <string name="block_open">ブロックを選ぶ</string>
     <string name="copy">コピー</string>
     <string name="copied">コピーしました: %1$s</string>

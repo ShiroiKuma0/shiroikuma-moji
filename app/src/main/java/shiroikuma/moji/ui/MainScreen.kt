@@ -214,11 +214,11 @@ fun MainScreen(ucd: Ucd, nav: Nav, screen: Screen.Main) {
 @Composable
 internal fun CharacterGrid(
     ucd: Ucd, nav: Nav, sections: List<GridSection>, state: LazyListState, modifier: Modifier = Modifier,
-    jump: GridJump? = null, names: Boolean = false, onTop: (Int, Int) -> Unit = { _, _ -> }, collection: String? = null, onPicked: () -> Unit = {},
+    jump: GridJump? = null, names: Boolean = false, onTop: (Int, Int) -> Unit = { _, _ -> }, collection: String? = null, selected: Int = -1, onPicked: () -> Unit = {},
 ) {
     var held by remember { mutableStateOf<Pair<Int, IntOffset>?>(null) }
     Box(modifier.fillMaxSize()) {
-        GlyphGrid(ucd, sections, state, jump = jump, names = names, onTop = onTop, onLongPress = { cell, at -> if (cell >= 0) held = cell to at }) { cell ->
+        GlyphGrid(ucd, sections, state, selected = selected, jump = jump, names = names, onTop = onTop, onLongPress = { cell, at -> if (cell >= 0) held = cell to at }) { cell ->
             onPicked()
             // While characters are collected, a tap takes the character; its page is in the long-press menu.
             if (Store.collecting && cell >= 0) Store.addToStrip(Moji.text(ucd.codePoint(cell))) else nav.character(GridSection.codePoint(ucd, cell))

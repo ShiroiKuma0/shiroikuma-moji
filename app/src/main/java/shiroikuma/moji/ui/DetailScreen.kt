@@ -5,6 +5,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
@@ -153,7 +155,7 @@ fun DetailScreen(ucd: Ucd, nav: Nav, screen: Screen.Detail) {
                     else -> null
                 }
                 if (how != null) Text(how, color = SkUi.color(SkRole.TEXT_NOTE), fontSize = noteSize(), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-                Names(ucd, cp, told, language)
+                Names(ucd, nav, cp, told, language)
                 Properties(ucd, nav, cp, ordinal, told, language)
                 Notations(cp, told)
                 FontsSection(ucd, cp, faces, current) { face = it }
@@ -258,17 +260,35 @@ private val LocalFactIcon = androidx.compose.runtime.compositionLocalOf<ImageVec
  * A label and what it has. The icon says what the row is about, its colour what a tap does:
  * orange where it copies the value, the accent where it leads somewhere (with a ›).
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun Fact(label: String, value: String, mono: Boolean = false, icon: ImageVector? = null, onClick: (() -> Unit)? = null) {
     if (value.isEmpty()) return
     val context = LocalContext.current
     val density = LocalDensity.current
     val side = with(density) { maxOf((SkUi.size(SkSize.NOTE_SIZE) * 1.25f).sp.toDp(), 18.dp) }
-    Row(Modifier.fillMaxWidth().clickable { if (onClick != null) onClick() else copy(context, value) }.padding(horizontal = 16.dp, vertical = 4.dp)) {
+    // A long press copies the value of every row, also of one whose tap leads somewhere.
+    Row(Modifier.fillMaxWidth().combinedClickable(onLongClick = { copy(context, value) }) { if (onClick != null) onClick() else copy(context, value) }.padding(horizontal = 16.dp, vertical = 4.dp)) {
         Icon(icon ?: LocalFactIcon.current, null, tint = SkUi.color(if (onClick != null) SkRole.ICON_VIEW else SkRole.ICON_SHARE), modifier = Modifier.padding(end = 8.dp, top = 1.dp).size(side))
         Text(label, color = SkUi.color(SkRole.LIST_SECONDARY), fontSize = noteSize(), modifier = Modifier.width(112.dp).padding(end = 8.dp, top = 2.dp))
         Text(value, color = SkUi.color(SkRole.LIST_PRIMARY), fontSize = labelSize(), fontFamily = if (mono) FontFamily.Monospace else null, modifier = Modifier.weight(1f))
         if (onClick != null) Icon(Icons.Rounded.ChevronRight, null, tint = SkUi.color(SkRole.LIST_PRIMARY), modifier = Modifier.size(20.dp))
+    }
+}
+
+/** A label and several things it has, each a small pill that leads somewhere; a long press on one copies it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Links(label: String, links: List<Pair<String, () -> Unit>>, icon: ImageVector? = null) {
+    if (links.isEmpty()) return
+    val context = LocalContext.current
+    val side = with(LocalDensity.current) { maxOf((SkUi.size(SkSize.NOTE_SIZE) * 1.25f).sp.toDp(), 18.dp) }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Icon(icon ?: LocalFactIcon.current, null, tint = SkUi.color(SkRole.ICON_VIEW), modifier = Modifier.padding(end = 8.dp, top = 1.dp).size(side))
+        Text(label, color = SkUi.color(SkRole.LIST_SECONDARY), fontSize = noteSize(), modifier = Modifier.width(112.dp).padding(end = 8.dp, top = 2.dp))
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            links.forEach { (words, open) -> SkPill(words, opens = true, textSize = noteSize(), onLongClick = { copy(context, words) }, onClick = open) }
+        }
     }
 }
 
@@ -295,7 +315,7 @@ private fun Group(ucd: Ucd, nav: Nav, title: String, cps: List<Int>, limit: Int 
 }
 
 @Composable
-private fun Names(ucd: Ucd, cp: Int, told: List<Told>, language: String) {
+private fun Names(ucd: Ucd, nav: Nav, cp: Int, told: List<Told>, language: String) {
     fun all(kind: Int) = told.filter { it.kind == kind }.map { it.text }
     Section("names", R.string.sec_names, Icons.Rounded.Label, SkRole.ICON_CONTACT) {
         Fact("Unicode", ucd.name(cp).ifEmpty { ucd.label(cp) })
@@ -308,10 +328,10 @@ private fun Names(ucd: Ucd, cp: Int, told: List<Told>, language: String) {
         Fact(stringResource(R.string.name_formal), all(Ucd.D_FORMAL).joinToString("\n") { it.substringBefore('\t') + "  (" + it.substringAfter('\t') + ")" })
         Fact(stringResource(R.string.name_alias), (all(Ucd.D_ALIAS) + all(Ucd.D_SYNONYM)).joinToString("\n"))
         Fact(stringResource(R.string.name_index), all(Ucd.D_INDEX).joinToString("\n"))
-        Fact(stringResource(R.string.name_group), all(Ucd.D_SUBHEAD).joinToString("\n"))
+        Fact(stringResource(R.string.name_group), all(Ucd.D_SUBHEAD).joinToString("\n")) { nav.open(Screen.BlockGroups(cp, atGroup = true)) }
         val own = when (language) { "ja" -> Ucd.D_KW_JA; "cs" -> Ucd.D_KW_CS; else -> Ucd.D_KW_EN }
-        val words = (all(own) + listOf(Ucd.D_KW_EN, Ucd.D_KW_JA, Ucd.D_KW_CS).filter { it != own }.flatMap { all(it) }).joinToString("\n") { it.replace(" | ", ", ") }
-        Fact(stringResource(R.string.name_keywords), words, icon = Icons.Rounded.Search)
+        val words = (all(own) + listOf(Ucd.D_KW_EN, Ucd.D_KW_JA, Ucd.D_KW_CS).filter { it != own }.flatMap { all(it) }).flatMap { it.split(" | ") }.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        Links(stringResource(R.string.name_keywords), words.map { word -> word to { nav.open(Screen.Results(word, query = word)) } }, icon = Icons.Rounded.Search)
     }
 }
 
@@ -334,25 +354,32 @@ private val widthNames = mapOf("N" to R.string.eaw_n, "Na" to R.string.eaw_na, "
 private fun Properties(ucd: Ucd, nav: Nav, cp: Int, ordinal: Int, told: List<Told>, language: String) {
     Section("properties", R.string.sec_properties, Icons.Rounded.Tune, SkRole.ICON_CALL) {
         val block = ucd.blockOf(cp)
-        if (block != null) Fact(stringResource(R.string.prop_block), block.shown(language) + "\n" + block.range(), icon = Icons.Rounded.Category) { nav.grid(GridJump(ordinal = ordinal)) }
+        if (block != null) Fact(stringResource(R.string.prop_block), block.shown(language) + "\n" + block.range(), icon = Icons.Rounded.Category) { nav.open(Screen.BlockGroups(cp, atGroup = false)) }
         val script = ucd.script(ordinal)
         Fact(stringResource(R.string.prop_script), script.shown(language) + "  (" + script.code + ")", icon = Icons.Rounded.Translate) { nav.open(Screen.Results(script.shown(language), query = "script:" + script.code)) }
         val also = told.firstOrNull { it.kind == Ucd.D_SCX }?.text.orEmpty().split(' ').filter { it.isNotEmpty() && it != script.code }
-        Fact(stringResource(R.string.prop_script_also), also.joinToString(", ") { code -> ucd.scripts.firstOrNull { it.code == code }?.shown(language) ?: code })
+        Links(stringResource(R.string.prop_script_also), also.map { code -> (ucd.scripts.firstOrNull { it.code == code }?.shown(language) ?: code).let { name -> name to { nav.open(Screen.Results(name, query = "script:$code")) } } }, icon = Icons.Rounded.Translate)
         val category = ucd.category(ordinal)
         val categoryTitle = stringResource(categoryName(category))
         Fact(stringResource(R.string.prop_category), "$categoryTitle  ($category)") { nav.open(Screen.Results(categoryTitle, query = "cat:$category")) }
         val age = ucd.ageOf(ordinal)
         Fact(stringResource(R.string.prop_version), stringResource(R.string.version_of, age), icon = Icons.Rounded.History) { nav.open(Screen.Results("Unicode $age", query = "age:$age")) }
         val bidi = ucd.bidiClasses[ucd.bidi[ordinal].toInt() and 0xFF]
-        Fact(stringResource(R.string.prop_bidi), stringResource(bidiNames[bidi] ?: R.string.bidi_control) + "  (" + bidi + ")")
+        val bidiTitle = stringResource(bidiNames[bidi] ?: R.string.bidi_control)
+        Fact(stringResource(R.string.prop_bidi), "$bidiTitle  ($bidi)") { nav.open(Screen.Results("$bidiTitle ($bidi)", query = "bidi:$bidi")) }
         val width = ucd.widths[ucd.eaw[ordinal].toInt() and 0xFF]
-        Fact(stringResource(R.string.prop_width), stringResource(widthNames[width] ?: R.string.eaw_n) + "  (" + width + ")")
+        val widthTitle = stringResource(R.string.prop_width) + ": " + stringResource(widthNames[width] ?: R.string.eaw_n)
+        Fact(stringResource(R.string.prop_width), stringResource(widthNames[width] ?: R.string.eaw_n) + "  (" + width + ")") { nav.open(Screen.Results(widthTitle, query = "eaw:$width")) }
         val ccc = ucd.ccc[ordinal].toInt() and 0xFF
-        if (ccc != 0) Fact(stringResource(R.string.prop_combining), ccc.toString())
-        Fact(stringResource(R.string.prop_numeric), told.firstOrNull { it.kind == Ucd.D_NUMERIC }?.text.orEmpty())
-        if (ucd.hasFlag(ordinal, Ucd.FLAG_MIRRORED)) Fact(stringResource(R.string.prop_mirrored), stringResource(R.string.yes))
-        if (ucd.hasFlag(ordinal, Ucd.FLAG_EMOJI)) Fact(stringResource(R.string.prop_emoji), stringResource(if (ucd.hasFlag(ordinal, Ucd.FLAG_EMOJI_PRESENTATION)) R.string.prop_emoji_picture else R.string.prop_emoji_text))
+        val combiningTitle = stringResource(R.string.prop_combining) + ": " + ccc
+        if (ccc != 0) Fact(stringResource(R.string.prop_combining), ccc.toString()) { nav.open(Screen.Results(combiningTitle, query = "ccc:$ccc")) }
+        val numeric = told.firstOrNull { it.kind == Ucd.D_NUMERIC }?.text.orEmpty()
+        val numericTitle = stringResource(R.string.prop_numeric) + ": " + numeric
+        Fact(stringResource(R.string.prop_numeric), numeric) { nav.open(Screen.Results(numericTitle, query = "num:$numeric")) }
+        val mirroredTitle = stringResource(R.string.prop_mirrored)
+        if (ucd.hasFlag(ordinal, Ucd.FLAG_MIRRORED)) Fact(mirroredTitle, stringResource(R.string.yes)) { nav.open(Screen.Results(mirroredTitle, query = "is:mirrored")) }
+        val emojiTitle = stringResource(R.string.prop_emoji)
+        if (ucd.hasFlag(ordinal, Ucd.FLAG_EMOJI)) Fact(emojiTitle, stringResource(if (ucd.hasFlag(ordinal, Ucd.FLAG_EMOJI_PRESENTATION)) R.string.prop_emoji_picture else R.string.prop_emoji_text)) { nav.open(Screen.Results(emojiTitle, query = "is:emoji")) }
     }
 }
 
@@ -496,9 +523,11 @@ private fun HanSection(ucd: Ucd, nav: Nav, cp: Int) {
         val radical = data.radicals.firstOrNull { it.number == number }
         if (radical != null) Fact(stringResource(R.string.han_radical), stringResource(R.string.han_radical_value, number, Moji.text(radical.ideograph), data.residualOf(cp))) { nav.open(Screen.HanLookup(number)) }
         val strokes = data.strokesOf(cp)
-        if (strokes > 0) Fact(stringResource(R.string.han_strokes), strokes.toString())
+        val strokesTitle = stringResource(R.string.han_strokes) + ": " + strokes
+        if (strokes > 0) Fact(stringResource(R.string.han_strokes), strokes.toString()) { nav.open(Screen.Results(strokesTitle, query = "strokes:$strokes")) }
         val grade = data.gradeOf(cp)
-        Fact(stringResource(R.string.han_grade), when (grade) { in 1..6 -> stringResource(R.string.han_grade_year, grade); 8 -> stringResource(R.string.han_grade_joyo); 9 -> stringResource(R.string.han_grade_jinmei); else -> "" })
+        val gradeTitle = when (grade) { in 1..6 -> stringResource(R.string.han_grade_year, grade); 8 -> stringResource(R.string.han_grade_joyo); 9 -> stringResource(R.string.han_grade_jinmei); else -> "" }
+        Fact(stringResource(R.string.han_grade), gradeTitle) { nav.open(Screen.Results(gradeTitle, query = "grade:$grade")) }
         Fact(stringResource(R.string.han_meaning), data.definition(cp))
         data.readings(cp)?.let { r ->
             Fact(stringResource(R.string.han_on), r.on.replace(" ", "、"))

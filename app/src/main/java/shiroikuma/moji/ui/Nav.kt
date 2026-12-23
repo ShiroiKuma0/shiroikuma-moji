@@ -26,6 +26,13 @@ sealed class Screen {
         val grid = LazyListState()
     }
 
+    /** The block of a character, cut into the groups of the names list, at that character or at the head of its group. */
+    class BlockGroups(val codePoint: Int, val atGroup: Boolean) : Screen() {
+        val grid = LazyListState()
+        /** Until the screen was left once: coming back to it must not move the grid. */
+        var fresh = true
+    }
+
     class Index : Screen() {
         var tab by mutableStateOf(0)
         var filter by mutableStateOf("")

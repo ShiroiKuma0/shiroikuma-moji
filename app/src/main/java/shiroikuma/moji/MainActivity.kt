@@ -33,6 +33,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.runtime.LaunchedEffect
+import shiroikuma.moji.ui.BlockScreen
 import shiroikuma.moji.ui.CollectionPickDialog
 import shiroikuma.moji.ui.CollectionsScreen
 import shiroikuma.moji.ui.CoverageScreen
@@ -129,6 +130,7 @@ class MainActivity : ComponentActivity() {
                                         when (screen) {
                                             is Screen.Detail -> DetailScreen(ucd, nav, screen)
                                             is Screen.Results -> ResultsScreen(ucd, nav, screen)
+                                            is Screen.BlockGroups -> BlockScreen(ucd, nav, screen)
                                             is Screen.Index -> IndexScreen(ucd, nav, screen)
                                             is Screen.HanLookup -> HanScreen(ucd, nav, screen)
                                             is Screen.Coverage -> CoverageScreen(ucd, nav, screen)

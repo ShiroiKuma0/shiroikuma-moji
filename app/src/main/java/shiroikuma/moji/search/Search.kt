@@ -17,7 +17,8 @@ class Hits(val ordinals: IntArray, val error: String? = null, val kind: Kind = K
  *
  *  - a regular expression, between slashes ("/^LATIN .* WITH CARON$/") or when [regex] is set: tried
  *    on every written-out name and alias, without regard to case;
- *  - filters, "block:arrows", "script:latn", "cat:Sm", "age:>=15", "han:bun", "font:…", which narrow
+ *  - filters, "block:arrows", "script:latn", "cat:Sm", "age:>=15", "han:bun", "font:…", "bidi:AN",
+ *    "eaw:W", "ccc:230", "num:19", "strokes:4", "grade:1", which narrow
  *    whatever else is asked, or stand alone;
  *  - a code point ("U+2190", "0x2190", "←", "&#8592;", "#8592", or the bare "2190"), which comes first;
  *  - characters themselves — a pasted "→" or any text that is not Latin words: each of its characters,
@@ -42,6 +43,18 @@ class Search(private val ucd: Ucd, private val index: WordIndex, private val han
                 Ucd.D_FORMAL -> out += cp to t.text.substringBefore('\t')
                 Ucd.D_ALIAS, Ucd.D_NAME_EN, Ucd.D_INDEX -> out += cp to t.text
             }
+        }
+        out
+    }
+
+    /** The characters of every numeric value, read once: the value as the data writes it ("19", "1/2"). */
+    private val numeric: Map<String, java.util.BitSet> by lazy {
+        val out = HashMap<String, java.util.BitSet>()
+        for (i in 0 until ucd.toldCount()) {
+            val cp = ucd.toldCodePoint(i)
+            val value = ucd.told(cp).firstOrNull { it.kind == Ucd.D_NUMERIC }?.text ?: continue
+            val ordinal = ucd.ordinal(cp)
+            if (ordinal >= 0) out.getOrPut(value) { java.util.BitSet(ucd.size) }.set(ordinal)
         }
         out
     }
@@ -175,6 +188,29 @@ class Search(private val ucd: Ucd, private val index: WordIndex, private val han
             "font", "f" -> {
                 val covers = fontFilter(value) ?: return { false }
                 return { o -> covers(ucd.codePoint(o)) }
+            }
+            "bidi", "bc" -> {
+                val chosen = ucd.bidiClasses.indexOfFirst { it.equals(value, true) }
+                return { o -> ucd.bidi[o].toInt() and 0xFF == chosen }
+            }
+            "eaw", "width" -> {
+                val chosen = ucd.widths.indexOfFirst { it.equals(value, true) }
+                return { o -> ucd.eaw[o].toInt() and 0xFF == chosen }
+            }
+            "ccc" -> {
+                val chosen = value.toIntOrNull() ?: return { false }
+                return { o -> ucd.ccc[o].toInt() and 0xFF == chosen }
+            }
+            "num", "numeric" -> {
+                val chosen = numeric[value] ?: return { false }
+                return { o -> chosen[o] }
+            }
+            "strokes", "grade" -> {
+                val data = han() ?: return { false }
+                val n = value.toIntOrNull() ?: return { false }
+                val chosen = java.util.BitSet(ucd.size)
+                (if (key == "strokes") data.byStrokes(n) else data.byGrade(n)).forEach { cp -> ucd.ordinal(cp).let { if (it >= 0) chosen.set(it) } }
+                return { o -> chosen[o] }
             }
             "is" -> {
                 val flag = when (folded) {
