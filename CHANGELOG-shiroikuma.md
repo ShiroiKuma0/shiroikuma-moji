@@ -1,8 +1,51 @@
 # Changelog — 白い熊 文字
 
-## 0.1.1+000 — 2026-12-23
+## 0.1.3+001 — 2026-12-23
 
 ### 白い熊 文字
+
+- **The house tab bar** in “Find an ideograph” (by radical, by reading) and in “Blocks, scripts,
+  categories” (blocks, scripts, categories, versions, each with its icon and its count): one line
+  that wraps the tab in front, round shoulders, nothing filled. Its colours and measures are in
+  “Bars” on the UI page.
+- **The count in the field** on the other screens that narrow a list: “found / all” in “Find an
+  ideograph” by reading, in “Blocks, scripts, categories” and in “Emoji and sequences”, where it
+  leaves the title.
+- “Find an ideograph” by radical: the count stands beside the radical, and the chips of the
+  further strokes carry their counts in the filter look; a tap on the chosen one goes back to all.
+
+## 0.1.3+000 — 2026-12-23
+
+- **The filter look on the main search** (the black-yellow theme, “Filters”). The search field
+  shows how many were found of how many characters there are, and its ✕ clears the words and
+  every filter. Under it a share bar shows how what was found falls into letters, marks,
+  numbers, punctuation, symbols and the rest; a tap on a part shows that kind alone.
+- The filter row shows what is on as tokens with ✕ — or the pinned filters (Emoji, Han, Latin,
+  Symbols at first) — then the history, the collecting switch and the fold button with the
+  number of things that are on.
+- The fold-under, open until it is folded, one line per group or every chip (“All” / “Less”):
+  State, Script (every script, with counts), Is (emoji, mirrored, space, invisible, ideograph),
+  Version, Font (the bundled and the imported fonts) and Sort by (nearest first, code point,
+  name). Chips and lines are rearranged by holding and dragging; a chip carried up into the row
+  is pinned. With no words in the field, a filter turns the grid into what it finds.
+- A filter typed into the search (`bidi:AN`) works as before and stands in the row as a token.
+- The UI page has a section “Filters” with the colours and measures, and “Reset the order of
+  the filters” in Maintenance; order and pins travel in the export.
+
+## 0.1.2+000 — 2026-12-23
+
+- **Backup by the sister apps** (the sister-app contract, version 2): 白い熊 応用管理 can back
+  the app up with its data and restore it, and the backup batch of 白い熊 自由作業盤 can write
+  its backup. A provider at `shiroikuma.moji.automation` (describe, export, import, cancel)
+  moves the archive through a file descriptor for a caller whose package name, uid and signing
+  certificate are checked; the actions `EXPORT_STATE`, `LIST_CATEGORIES` and `CANCEL_EXPORT`
+  serve the batch. The manifest declares the contract, so 応用管理 knows the app as a sister app.
+- In “Export / Import” on the UI page: “Automation export” (on), “Use authorization token?”
+  (off), the token while it is asked for, and “All files access”, which the batch needs to
+  write into its own directory.
+- New permissions: all files access (granted only by hand), foreground service, wake lock.
+
+## 0.1.1+000 — 2026-12-23
 
 - **The block in its groups**: on the page of a character, “Group” and “Block” open the block
   as a grid cut into the groups of the names list, each under its subheading with its range,

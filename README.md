@@ -8,7 +8,7 @@
 
 “left arrow” finds LEFTWARDS ARROW. So do “tick”, “nbsp”, “やじるし” and `/^LATIN .* WITH CARON$/`.
 
-**📥 Latest release: [`0.1.1+000`](https://github.com/ShiroiKuma0/shiroikuma-moji/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-moji/releases)
+**📥 Latest release: [`0.1.3+001`](https://github.com/ShiroiKuma0/shiroikuma-moji/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-moji/releases)
 
 </div>
 
